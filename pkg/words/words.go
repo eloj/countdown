@@ -150,47 +150,63 @@ scankeys:
 	return result
 }
 
-func (cd *Countdown) addWord(word string) bool {
+func (cd *Countdown) hasWordEntry(we CountdownSearchEntry) bool {
+	level := cd.maxlen - len(we.sorted)
+	// PERF: If we sorted the keys after each dictionary is added, we
+	// could binary search on the original range (assuming each dict
+	// is dupe-free), but whatever.
+	for idx, wordKey := range cd.lvl[level].keys {
+		if (wordKey == we.key) && (we.word == cd.lvl[level].words[idx].word) {
+			return true
+		}
+	}
+	return false
+}
+
+func (cd *Countdown) addWord(word string, dupecheck bool) bool {
 	we := NewCountdownSearchEntry(word)
 
-	if we.key == 0 {
+	if (we.key == 0 ) || (dupecheck && cd.hasWordEntry(we)) {
 		return false
 	}
 
 	// Add the search data to the hierarchy, based on its length.
 	level := cd.maxlen - len(we.sorted)
 	cd.lvl[level].Add(we)
-
 	return true
 }
 
 // AddDictionary adds words from a dictionary (io.Reader interface) to the database.
-func (cd *Countdown) AddDictionary(r io.Reader) (int, error) {
+func (cd *Countdown) AddDictionary(r io.Reader, dupecheck bool) (int, int, error) {
 	var err error
 	var cnt int
+	var dupes int
 
 	src := bufio.NewScanner(r) // This has a line length limit, but that's okay for our use-case (else use .ReadString())
 
 	for src.Scan() {
 		line := src.Text()
-		if (len(line) >= cd.minlen) && (len(line) <= cd.maxlen) && cd.addWord(line) {
-			cnt++
+		if (len(line) >= cd.minlen) && (len(line) <= cd.maxlen) {
+			if cd.addWord(line, dupecheck) {
+				cnt++
+			} else {
+				dupes++
+			}
 		}
 	}
 
-	return cnt, err
+	return cnt, dupes, err
 }
 
 // AddDictionaryFile adds lines from a file to the database.
-func (cd *Countdown) AddDictionaryFile(filename string) (int, error) {
+func (cd *Countdown) AddDictionaryFile(filename string, dupecheck bool) (int, int, error) {
 	var fh *os.File
-	var cnt int
 
 	fh, err := os.Open(filename)
 	if err == nil {
-		cnt, err = cd.AddDictionary(fh)
+		cnt, dupes, err := cd.AddDictionary(fh, dupecheck)
 		fh.Close()
+		return cnt, dupes, err
 	}
-
-	return cnt, err
+	return 0, 0, err
 }

@@ -16,12 +16,14 @@ func main() {
 	var maxdist int
 	var limit int
 	var scramble string
+	var dupecheck bool
 
 	dict := flag.String("file", "data/words-countdown.txt", "Dictionary to load")
 	flag.IntVar(&minlen, "minlen", 4, "Minimum word length")
 	flag.IntVar(&maxlen, "maxlen", 9, "Maximum word length")
 	flag.IntVar(&maxdist, "maxdist", -1, "Maximum word distance for match (-1=none)")
 	flag.IntVar(&limit, "limit", 0, "Maximum number of results to return (0=unlimited)")
+	flag.BoolVar(&dupecheck, "dupecheck", false, "Enable checking for duplicates during load")
 
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "Usage: %s [options] <input>\n", os.Args[0])
@@ -37,12 +39,12 @@ func main() {
 
 	cw := cntw.NewCountdown(minlen, maxlen)
 
-	cnt, err := cw.AddDictionaryFile(*dict)
+	cnt, dupes, err := cw.AddDictionaryFile(*dict, dupecheck)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	fmt.Printf("%d words loaded from dictionary.\n", cnt)
+	fmt.Printf("%d words loaded from dictionary (%d dupes rejected).\n", cnt, dupes)
 	if cnt > 0 {
 		fmt.Printf("Looking for solutions to '%s', minlen=%d, maxlen=%d, limit=%d, maxdist=%d\n", scramble, minlen, maxlen, limit, maxdist)
 		start := time.Now()

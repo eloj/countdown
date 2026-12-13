@@ -18,8 +18,9 @@ BASIL
 GABLES
 BAGLESS
 KISSABLE
+basil
 `
-	cnt, err := cd.AddDictionary(strings.NewReader(dict))
+	cnt, dupes, err := cd.AddDictionary(strings.NewReader(dict), true)
 
 	if err != nil {
 		t.Errorf("Unexpected error: %v", err)
@@ -27,6 +28,10 @@ KISSABLE
 
 	if cnt != 6 {
 		t.Errorf("Expected 6 words in dictionary, got %d", cnt)
+	}
+
+	if dupes != 1 {
+		t.Errorf("Expected 1 dupe in dictionary, got %d", dupes)
 	}
 
 	limit := 10

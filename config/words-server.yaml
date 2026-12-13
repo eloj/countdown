@@ -3,7 +3,9 @@ min_word_len: 4
 max_word_len: 9
 default_limit: 10
 default_maxdist: 4
+dupe_check: auto
+# dupe_check: (auto)/always/never
+# auto: check only dictionaries after the first.
 dictionaries:
  - data/words-countdown.txt
-# - /home/eddy/dev/english-words-alpha.txt
 port: 8080
