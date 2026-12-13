@@ -1,7 +1,7 @@
 
 # Countdown Word Finder
 
-[![Build status](https://github.com/eloj/countdown/actions/workflows/go.yml/badge.svg)](https://github.com/eloj/countdown/actions/workflows/go.yml) [![Go Report Card](https://goreportcard.com/badge/github.com/eloj/countdown)](https://goreportcard.com/report/github.com/eloj/countdown)
+[![Build status](https://github.com/eloj/countdown/actions/workflows/go.yml/badge.svg)](https://github.com/eloj/countdown/actions/workflows/go.yml)
 
 This is a Go demo project, which solves the problem: _"given a string of letters, which
 words can be formed by using each letter from the string at most once."_
