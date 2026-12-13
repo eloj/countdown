@@ -12,6 +12,8 @@ contestants get to pick if they want a random vowel or a consonant, and do so fo
 letters in total. They then compete by trying to form the longest possible word out of
 those letters.
 
+It can also be used to cheat in word games such as [Towers of Babble](https://store.steampowered.com/app/4984400/Towers_of_Babble/).
+
 Validity of a word is decided by a dictionary, nothing else. There is no language processing.
 
 All code is provided under the [MIT License](LICENSE).
