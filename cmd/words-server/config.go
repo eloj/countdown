@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"errors"
 	"io"
 	"os"
@@ -16,6 +17,7 @@ type Config struct {
 	DefaultLimit   int      `yaml:"default_limit"`
 	DefaultMaxDist int      `yaml:"default_maxdist"`
 	Port           int      `yaml:"port"` // meh
+	DupeCheck      string   `yaml:"dupe_check"` // auto, always, never
 }
 
 func (config *Config) readConfigurationFile(filename string) error {
@@ -59,6 +61,9 @@ func (config *Config) instantiate() error {
 	}
 	if config.Port == 0 {
 		config.Port = 8080
+	}
+	if strings.TrimSpace(config.DupeCheck) == "" {
+		config.DupeCheck = "auto"
 	}
 	return nil
 }

@@ -168,12 +168,14 @@ func main() {
 
 	state.cw = cntw.NewCountdown(conf.MinWordLen, conf.MaxWordLen)
 
-	for _, dict := range conf.Dictionaries {
-		num, err := state.cw.AddDictionaryFile(dict)
+
+	for idx, dict := range conf.Dictionaries {
+		rejectDupes := conf.DupeCheck == "always" || idx > 0 && conf.DupeCheck == "auto"
+		num, dupes, err := state.cw.AddDictionaryFile(dict, rejectDupes)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error loading dictionary '%s', skipped.\n", dict)
 		} else {
-			log.Info().Int("words", num).Str("source", dict).Msg("Loaded dictionary.")
+			log.Info().Int("words", num).Int("dupes", dupes).Str("source", dict).Msg("Loaded dictionary.")
 		}
 	}
 
