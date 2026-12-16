@@ -13,7 +13,6 @@ import (
 	"os"
 	"os/signal"
 	"strings"
-	"sync"
 	"syscall"
 	"time"
 
@@ -128,19 +127,17 @@ func (state *serverState) wordsHandler(w http.ResponseWriter, r *http.Request) {
 	sendResponse(w, 200, res)
 }
 
-func startHTTPServer(wg *sync.WaitGroup) *http.Server {
+func startHTTPServer(stop context.CancelFunc) *http.Server {
 	srv := &http.Server{
 		Addr: fmt.Sprintf(":%d", conf.Port),
 	}
 
 	http.HandleFunc("/countdown/v1/words/", state.wordsHandler)
 
-	wg.Add(1)
 	go func() {
-		defer wg.Done()
-
 		if err := srv.ListenAndServe(); err != http.ErrServerClosed {
-			log.Error().Err(err).Msg("ListenAndServe error")
+			log.Error().Err(err).Msg("Server stopping due to listen error")
+			stop()
 		}
 	}()
 
@@ -179,26 +176,23 @@ func main() {
 		}
 	}
 
-	var httpServerWg sync.WaitGroup
-	srv := startHTTPServer(&httpServerWg)
+	sigCtx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
 
-	signalch := make(chan os.Signal, 1)
-	signal.Notify(signalch, os.Interrupt, syscall.SIGTERM)
+	srv := startHTTPServer(stop)
 
 	log.Info().Msg("Server started. Waiting for signal.")
 
-	select {
-	case <-signalch:
-	}
+	<-sigCtx.Done()
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	log.Info().Msg("Shutdown signal received.")
+
+	bgCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	if err := srv.Shutdown(ctx); err != nil {
-		log.Error().Err(err).Msg("Shutdown error")
+	if err := srv.Shutdown(bgCtx); err != nil {
+		log.Error().Err(err).Msg("Graceful shutdown failed")
 	}
-
-	httpServerWg.Wait()
 
 	log.Info().Msg("Server exiting.")
 }
