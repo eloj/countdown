@@ -161,10 +161,14 @@ func main() {
 		os.Exit(1)
 	}
 
+	// Use the colorful writer if stderr is the console.
+	se, _ := os.Stderr.Stat()
+	if (se.Mode() & os.ModeCharDevice == os.ModeCharDevice) {
+		log.Logger = log.Output(zerolog.ConsoleWriter{Out: os.Stderr, TimeFormat: time.RFC3339})
+	}
 	log.Info().Interface("configuration", conf).Msg("")
 
 	state.cw = cntw.NewCountdown(conf.MinWordLen, conf.MaxWordLen)
-
 
 	for idx, dict := range conf.Dictionaries {
 		rejectDupes := conf.DupeCheck == "always" || idx > 0 && conf.DupeCheck == "auto"
